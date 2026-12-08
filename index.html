@@ -3,120 +3,278 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PS4 14.02 GoldHEN Loader</title>
+  <title>GoldHEN Bin Loader — FW 14.02</title>
   <style>
+    :root {
+      --bg: #0b101b;
+      --card: #131b2e;
+      --border: #24324d;
+      --text: #e6edf7;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #2563eb;
+      --ok: #22c55e;
+      --err: #f87171;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% {
+        box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.35);
+      }
+      50% {
+        box-shadow: 0 0 18px 2px rgba(56, 189, 248, 0.22);
+      }
+    }
+
     body {
       margin: 0;
-      font-family: Arial, sans-serif;
-      background: #0f172a;
-      color: #e2e8f0;
-      display: flex;
-      justify-content: center;
-      align-items: center;
       min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 18px;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: radial-gradient(circle at top, #162238 0%, var(--bg) 65%);
+      color: var(--text);
     }
-    .card {
-      width: 92%;
-      max-width: 460px;
-      background: #1e293b;
-      border: 1px solid #334155;
-      border-radius: 12px;
+
+    .panel {
+      width: 100%;
+      max-width: 480px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
       padding: 24px;
-      text-align: center;
+      animation: fadeSlideUp 0.45s ease-out both;
     }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 20px;
+      letter-spacing: 0.2px;
+    }
+
+    .badge {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      white-space: nowrap;
+    }
+
+    p {
+      margin: 0 0 16px;
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+
+    .config-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    input {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0c1322;
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+
+    input:focus {
+      border-color: var(--accent);
+    }
+
     button {
       width: 100%;
       padding: 13px 16px;
-      margin-top: 14px;
+      border: 0;
+      border-radius: 10px;
       font-size: 15px;
-      font-weight: bold;
-      color: #ffffff;
-      background: #0284c7;
-      border: none;
-      border-radius: 8px;
+      font-weight: 700;
+      color: #fff;
+      background: linear-gradient(135deg, var(--accent-2), #0284c7);
       cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.2s ease, filter 0.2s ease;
+      animation: pulseGlow 2.4s infinite;
     }
+
     button:hover:not(:disabled) {
-      background: #0369a1;
+      filter: brightness(1.08);
+      transform: translateY(-1px);
     }
+
+    button:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
     button:disabled {
-      opacity: 0.6;
+      opacity: 0.55;
       cursor: not-allowed;
+      animation: none;
     }
-    #log {
+
+    .console {
       margin-top: 16px;
+      background: #080d17;
+      border: 1px solid #1b273d;
+      border-radius: 10px;
       padding: 12px;
-      border-radius: 8px;
-      background: #090d16;
-      border: 1px solid #1e293b;
-      font-family: monospace;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-size: 12px;
-      text-align: left;
-      max-height: 180px;
+      line-height: 1.5;
+      max-height: 200px;
       overflow-y: auto;
-      color: #7dd3fc;
       white-space: pre-wrap;
+      word-break: break-word;
+      color: #cbd5e1;
     }
+
+    .ok { color: var(--ok); }
+    .err { color: var(--err); }
   </style>
 </head>
 <body>
-  <div class="card">
-    <h2>PS4 FW 14.02 GoldHEN Loader</h2>
-    <p>Repo'daki <code>goldhen.bin</code> dosyasını çekip yükleme zincirini başlatır.</p>
-    <button id="runBtn" onclick="launchLoader()">Başlat ve Payload Yükle</button>
-    <div id="log">[Hazır] Dosya bekleniyor...</div>
-  </div>
+  <main class="panel">
+    <div class="header">
+      <h1>GoldHEN Bin Loader</h1>
+      <span class="badge">FW 14.02</span>
+    </div>
+    <p>
+      Repo'daki payload (<code>.bin</code>) dosyasını kontrol eder ve <code>core.js</code> hazır olduğunda yükleme denemesini başlatır.
+    </p>
 
-  <!-- Repo'daki dosyaların varsa sırasıyla ekle: -->
-  <!-- <script src="./core.js"></script> -->
-  <!-- <script type="module" src="./afterglow.js"></script> -->
+    <div class="config-row">
+      <input id="payloadInput" type="text" value="goldhen.bin" aria-label="Payload dosya adı" />
+    </div>
+
+    <button id="startBtn" type="button">Başlat ve Payload Hazırla</button>
+
+    <div id="consoleBox" class="console">[Sistem] Hazır. Dosya yollarını kontrol etmek için butona bas.</div>
+  </main>
 
   <script>
-    const PAYLOAD_FILE = "goldhen.bin"; // Kendi .bin dosya adını buraya yaz
-    let loadedPayloadBytes = null;
+    const consoleBox = document.getElementById("consoleBox");
+    const payloadInput = document.getElementById("payloadInput");
+    const startBtn = document.getElementById("startBtn");
 
-    function logMsg(msg) {
-      const el = document.getElementById("log");
+    function log(msg, type = "") {
       const time = new Date().toLocaleTimeString("tr-TR");
-      el.textContent += `\n[${time}] ${msg}`;
-      el.scrollTop = el.scrollHeight;
+      const line = document.createElement("div");
+      if (type) line.className = type;
+      line.textContent = `[${time}] ${msg}`;
+      consoleBox.appendChild(line);
+      consoleBox.scrollTop = consoleBox.scrollHeight;
     }
 
-    async function downloadPayload() {
-      logMsg(`${PAYLOAD_FILE} indiriliyor...`);
-      const res = await fetch(PAYLOAD_FILE, { cache: "no-store" });
+    async function checkFileExists(url) {
+      const cleanUrl = url.trim();
+      if (!cleanUrl) throw new Error("Dosya adı boş bırakılamaz.");
+      const res = await fetch(cleanUrl, { cache: "no-store" });
       if (!res.ok) {
-        throw new Error(`Payload alınamadı (HTTP ${res.status})`);
+        throw new Error(`404 / Erişim Hatası: "${cleanUrl}" bulunamadı (HTTP ${res.status})`);
       }
       const buf = await res.arrayBuffer();
-      const u8 = new Uint8Array(buf);
-      if (u8.length === 0) {
-        throw new Error("Payload dosyası boş (0 byte)");
+      const bytes = new Uint8Array(buf);
+      if (bytes.length === 0) {
+        throw new Error(`"${cleanUrl}" dosyası boş (0 byte).`);
       }
-      logMsg(`Payload okundu: ${u8.length} byte`);
-      return u8;
+      return { cleanUrl, bytes };
     }
 
-    async function launchLoader() {
-      const btn = document.getElementById("runBtn");
-      btn.disabled = true;
+    function loadScriptSafely(src) {
+      return new Promise((resolve, reject) => {
+        const existing = document.querySelector(`script[data-dynamic-src="${src}"]`);
+        if (existing) {
+          resolve(true);
+          return;
+        }
+        const script = document.createElement("script");
+        script.src = src;
+        script.async = false;
+        script.dataset.dynamicSrc = src;
+
+        script.onload = () => resolve(true);
+        script.onerror = () => {
+          reject(new Error(`404 veya Syntax Hatası: "${src}" yüklenemedi ya da içinde söz dizimi hatası var.`));
+        };
+
+        document.body.appendChild(script);
+      });
+    }
+
+    window.addEventListener("error", (event) => {
+      if (event.filename) {
+        log(`Script Hatası (${event.filename}:${event.lineno}): ${event.message}`, "err");
+      } else {
+        log(`Çalışma Zamanı Hatası: ${event.message}`, "err");
+      }
+    });
+
+    startBtn.addEventListener("click", async () => {
+      startBtn.disabled = true;
+      consoleBox.textContent = "";
+      log("Kontroller başlatıldı...");
 
       try {
-        loadedPayloadBytes = await downloadPayload();
-        window.GOLDHEN_PAYLOAD = loadedPayloadBytes;
+        // 1. Payload (.bin) dosyasını kontrol et ve belleğe al
+        const { cleanUrl, bytes } = await checkFileExists(payloadInput.value);
+        window.GOLDHEN_PAYLOAD = bytes;
+        log(`Payload okundu: ${cleanUrl} (${bytes.length} byte)`, "ok");
 
+        // 2. core.js dosyasını yükle (repo'daki adın "core.js" olduğundan emin ol)
+        if (typeof window.startAttempt !== "function") {
+          log("core.js yükleniyor...");
+          await loadScriptSafely("./core.js");
+        }
+
+        // 3. startAttempt kontrolü
         if (typeof window.startAttempt === "function") {
-          logMsg("core.js startAttempt() tetikleniyor...");
+          log("startAttempt() bulundu, çalıştırılıyor...", "ok");
           window.startAttempt();
         } else {
-          logMsg("Uyarı: core.js yüklü değil veya startAttempt tanımlı değil. Payload bellekte (window.GOLDHEN_PAYLOAD) hazır.");
-          btn.disabled = false;
+          log(
+            "core.js yüklendi ancak startAttempt tanımlı değil. (core.js dosyası yarım/eksik olabilir veya buildAndStoreGraph/prepareAddrof eksik olabilir.)",
+            "err"
+          );
         }
       } catch (err) {
-        logMsg(`HATA: ${err.message}`);
-        btn.disabled = false;
+        log(err.message, "err");
+      } finally {
+        startBtn.disabled = false;
       }
-    }
+    });
   </script>
 </body>
 </html>

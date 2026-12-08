@@ -3,105 +3,117 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PS4 GoldHEN Bin Loader</title>
+  <title>PS4 14.02 GoldHEN Loader</title>
   <style>
     body {
       margin: 0;
       font-family: Arial, sans-serif;
-      background: #12151c;
-      color: #f3f4f6;
+      background: #0f172a;
+      color: #e2e8f0;
       display: flex;
       justify-content: center;
       align-items: center;
       min-height: 100vh;
     }
-    .box {
-      width: 90%;
-      max-width: 440px;
-      background: #1c212c;
-      border: 1px solid #2d3548;
+    .card {
+      width: 92%;
+      max-width: 460px;
+      background: #1e293b;
+      border: 1px solid #334155;
       border-radius: 12px;
       padding: 24px;
       text-align: center;
     }
     button {
       width: 100%;
-      padding: 12px 16px;
+      padding: 13px 16px;
       margin-top: 14px;
       font-size: 15px;
       font-weight: bold;
-      color: #fff;
-      background: #2563eb;
+      color: #ffffff;
+      background: #0284c7;
       border: none;
       border-radius: 8px;
       cursor: pointer;
+    }
+    button:hover:not(:disabled) {
+      background: #0369a1;
     }
     button:disabled {
       opacity: 0.6;
       cursor: not-allowed;
     }
-    button:hover:not(:disabled) {
-      background: #1d4ed8;
-    }
-    #status {
+    #log {
       margin-top: 16px;
-      padding: 10px;
+      padding: 12px;
       border-radius: 8px;
-      background: #131720;
-      font-size: 13px;
-      word-break: break-word;
-      color: #93c5fd;
+      background: #090d16;
+      border: 1px solid #1e293b;
+      font-family: monospace;
+      font-size: 12px;
+      text-align: left;
+      max-height: 180px;
+      overflow-y: auto;
+      color: #7dd3fc;
+      white-space: pre-wrap;
     }
   </style>
 </head>
 <body>
-  <div class="box">
-    <h2>GoldHEN Bin Loader</h2>
-    <p>Repo'daki payload dosyasını belleğe yüklemek için butona bas.</p>
-    <button id="loadBtn" onclick="startLoad()">Payload Yükle (.bin)</button>
-    <div id="status">Durum: Hazır</div>
+  <div class="card">
+    <h2>PS4 FW 14.02 GoldHEN Loader</h2>
+    <p>Repo'daki <code>goldhen.bin</code> dosyasını çekip yükleme zincirini başlatır.</p>
+    <button id="runBtn" onclick="launchLoader()">Başlat ve Payload Yükle</button>
+    <div id="log">[Hazır] Dosya bekleniyor...</div>
   </div>
 
-  <!-- Hazır 14.02 WebKit/ROP zincir dosyaların varsa buraya ekle: -->
-  <!-- <script src="exploit.js"></script> -->
+  <!-- Repo'daki dosyaların varsa sırasıyla ekle: -->
+  <!-- <script src="./core.js"></script> -->
+  <!-- <script type="module" src="./afterglow.js"></script> -->
 
   <script>
-    const PAYLOAD_URL = "goldhen.bin";
+    const PAYLOAD_FILE = "goldhen.bin"; // Kendi .bin dosya adını buraya yaz
+    let loadedPayloadBytes = null;
 
-    function setStatus(msg) {
-      document.getElementById("status").textContent = "Durum: " + msg;
+    function logMsg(msg) {
+      const el = document.getElementById("log");
+      const time = new Date().toLocaleTimeString("tr-TR");
+      el.textContent += `\n[${time}] ${msg}`;
+      el.scrollTop = el.scrollHeight;
     }
 
-    async function fetchPayload(url) {
-      const response = await fetch(url, { cache: "no-store" });
-      if (!response.ok) {
-        throw new Error("Dosya indirilemedi (HTTP " + response.status + ")");
+    async function downloadPayload() {
+      logMsg(`${PAYLOAD_FILE} indiriliyor...`);
+      const res = await fetch(PAYLOAD_FILE, { cache: "no-store" });
+      if (!res.ok) {
+        throw new Error(`Payload alınamadı (HTTP ${res.status})`);
       }
-      const buffer = await response.arrayBuffer();
-      return new Uint8Array(buffer);
-    }
-
-    async function injectPayload(payloadBytes) {
-      // Gerçek exploit zinciri yüklü değilse işlemi güvenli şekilde durdur
-      if (typeof window.runExploitAndInject !== "function") {
-        setStatus("14.02 WebKit/ROP zinciri bağlı değil. Exploit script'ini ekleyip runExploitAndInject(payloadBytes) fonksiyonuna bağlamalısın.");
-        document.getElementById("loadBtn").disabled = false;
-        return;
+      const buf = await res.arrayBuffer();
+      const u8 = new Uint8Array(buf);
+      if (u8.length === 0) {
+        throw new Error("Payload dosyası boş (0 byte)");
       }
-
-      setStatus("Payload hazır (" + payloadBytes.length + " byte). Exploit çalıştırılıyor...");
-      await window.runExploitAndInject(payloadBytes);
+      logMsg(`Payload okundu: ${u8.length} byte`);
+      return u8;
     }
 
-    async function startLoad() {
-      const btn = document.getElementById("loadBtn");
+    async function launchLoader() {
+      const btn = document.getElementById("runBtn");
       btn.disabled = true;
+
       try {
-        setStatus("Payload indiriliyor...");
-        const bytes = await fetchPayload(PAYLOAD_URL);
-        await injectPayload(bytes);
+        loadedPayloadBytes = await downloadPayload();
+        window.GOLDHEN_PAYLOAD = loadedPayloadBytes;
+
+        if (typeof window.startAttempt === "function") {
+          logMsg("core.js startAttempt() tetikleniyor...");
+          window.startAttempt();
+        } else {
+          logMsg("Uyarı: core.js yüklü değil veya startAttempt tanımlı değil. Payload bellekte (window.GOLDHEN_PAYLOAD) hazır.");
+          btn.disabled = false;
+        }
       } catch (err) {
-        setStatus("Hata: " + err.message);
+        logMsg(`HATA: ${err.message}`);
         btn.disabled = false;
       }
     }

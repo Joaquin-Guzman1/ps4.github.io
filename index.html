@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -37,7 +36,11 @@
       border-radius: 8px;
       cursor: pointer;
     }
-    button:hover {
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    button:hover:not(:disabled) {
       background: #1d4ed8;
     }
     #status {
@@ -59,8 +62,10 @@
     <div id="status">Durum: Hazır</div>
   </div>
 
+  <!-- Hazır 14.02 WebKit/ROP zincir dosyaların varsa buraya ekle: -->
+  <!-- <script src="exploit.js"></script> -->
+
   <script>
-    // Kendi GitHub Pages depondaki .bin dosyasının adını/yolunu buraya yaz
     const PAYLOAD_URL = "goldhen.bin";
 
     function setStatus(msg) {
@@ -76,10 +81,16 @@
       return new Uint8Array(buffer);
     }
 
-    // Konsol sürümüne (FW) uygun WebKit + ROP + kexploit zincirin buraya bağlanır
     async function injectPayload(payloadBytes) {
-      setStatus("Payload okundu (" + payloadBytes.length + " byte). Exploit zinciri bekleniyor...");
-      // Örnek: runExploitAndLoad(payloadBytes);
+      // Gerçek exploit zinciri yüklü değilse işlemi güvenli şekilde durdur
+      if (typeof window.runExploitAndInject !== "function") {
+        setStatus("14.02 WebKit/ROP zinciri bağlı değil. Exploit script'ini ekleyip runExploitAndInject(payloadBytes) fonksiyonuna bağlamalısın.");
+        document.getElementById("loadBtn").disabled = false;
+        return;
+      }
+
+      setStatus("Payload hazır (" + payloadBytes.length + " byte). Exploit çalıştırılıyor...");
+      await window.runExploitAndInject(payloadBytes);
     }
 
     async function startLoad() {

@@ -19,7 +19,7 @@
 </head>
 <body>
   <h3>PS4 Offline Cache &amp; Loader</h3>
-  <div id="status">Önbellek ve betikler yükleniyor...</div>
+  <div id="status">Offline cache kontrol ediliyor...</div>
 
   <script>
     const statusEl = document.getElementById("status");
@@ -35,33 +35,31 @@
           setStatus(`İndiriliyor: ${e.loaded} / ${e.total}`);
         }
       });
-      window.applicationCache.addEventListener("cached", () => setStatus("Offline cache başarıyla yüklendi."));
+      window.applicationCache.addEventListener("cached", () => setStatus("Offline cache yüklendi."));
       window.applicationCache.addEventListener("updateready", () => {
         try { window.applicationCache.swapCache(); } catch (_) {}
         setStatus("Yeni offline cache hazır.");
       });
-      window.applicationCache.addEventListener("noupdate", () => setStatus("Önbellek güncel."));
-      window.applicationCache.addEventListener("error", () => setStatus("Önbellek durumu kontrol edilemedi."));
+      window.applicationCache.addEventListener("noupdate", () => setStatus("Önbellek zaten güncel."));
+      window.applicationCache.addEventListener("error", () => setStatus("Önbellek hatası oluştu."));
     }
   </script>
 
-  <!-- Kalan PS4 ve çekirdek dosyaları (sıralama main.js içeriğine göre ayarlanmalı) -->
-  <script src="./src/misc.js"></script>
-  <script src="./src/userland.js"></script>
-  <script src="./src/thread.js"></script>
-  <script src="./src/worker.js"></script>
-  <script src="./src/kernel.js"></script>
-  <script src="./src/lapse.js"></script>
-  <script src="./src/ps4/afterglow.js"></script>
-  <script src="./src/ps4/impl.js"></script>
-  <script src="./src/main.js"></script>
+  <script src="./misc.js"></script>
+  <script src="./userland.js"></script>
+  <script src="./thread.js"></script>
+  <script src="./worker.js"></script>
+  <script src="./kernel.js"></script>
+  <script src="./lapse.js"></script>
+  <script src="./afterglow.js"></script>
+  <script src="./impl.js"></script>
+  <script src="./main.js"></script>
 
   <script>
     window.addEventListener("load", () => {
-      setStatus("Sayfa hazır. Otomatik akış tetikleniyor...");
-      // src/main.js içindeki gerçek başlatma fonksiyonu buradan çağrılmalı
+      setStatus("Sayfa ve betikler yüklendi.");
+      // main.js içindeki ana başlatma fonksiyonu buraya bağlanmalı
     });
   </script>
 </body>
 </html>
-

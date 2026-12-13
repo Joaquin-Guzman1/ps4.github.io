@@ -6,60 +6,81 @@
   <title>PS4 Host</title>
   <style>
     body {
-      background: #111;
-      color: #eee;
-      font-family: sans-serif;
-      padding: 20px;
+      margin: 0;
+      padding: 16px;
+      background: #0d1117;
+      color: #e6edf3;
+      font-family: monospace;
     }
-    #status {
-      margin-top: 12px;
-      white-space: pre-line;
+    h3 {
+      margin: 0 0 12px 0;
+      font-size: 16px;
+    }
+    #cache-status {
+      margin-bottom: 12px;
+      padding: 8px 10px;
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 6px;
+      font-size: 13px;
+    }
+    #console {
+      margin: 0;
+      padding: 12px;
+      min-height: 220px;
+      background: #010409;
+      border: 1px solid #30363d;
+      border-radius: 6px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-size: 13px;
+      line-height: 1.45;
     }
   </style>
 </head>
 <body>
-  <h3>PS4 Offline Cache &amp; Loader</h3>
-  <div id="status">Offline cache kontrol ediliyor...</div>
+  <h3>PS4 Offline Cache &amp; Auto Host</h3>
+  <div id="cache-status">Offline cache durumu bekleniyor...</div>
+  <pre id="console"></pre>
 
   <script>
-    const statusEl = document.getElementById("status");
-    function setStatus(msg) {
-      statusEl.textContent += "\n" + msg;
+    const cacheStatusEl = document.getElementById("cache-status");
+    function setCacheStatus(text) {
+      if (cacheStatusEl) cacheStatusEl.textContent = text;
     }
 
     if (window.applicationCache) {
-      window.applicationCache.addEventListener("checking", () => setStatus("Önbellek kontrol ediliyor..."));
-      window.applicationCache.addEventListener("downloading", () => setStatus("Offline cache indiriliyor..."));
+      window.applicationCache.addEventListener("checking", () => {
+        setCacheStatus("Offline cache kontrol ediliyor...");
+      });
+      window.applicationCache.addEventListener("downloading", () => {
+        setCacheStatus("Offline cache indiriliyor...");
+      });
       window.applicationCache.addEventListener("progress", (e) => {
         if (e.lengthComputable) {
-          setStatus(`İndiriliyor: ${e.loaded} / ${e.total}`);
+          setCacheStatus(`Offline cache indiriliyor: ${e.loaded} / ${e.total}`);
         }
       });
-      window.applicationCache.addEventListener("cached", () => setStatus("Offline cache yüklendi."));
-      window.applicationCache.addEventListener("updateready", () => {
-        try { window.applicationCache.swapCache(); } catch (_) {}
-        setStatus("Yeni offline cache hazır.");
+      window.applicationCache.addEventListener("cached", () => {
+        setCacheStatus("Offline cache yüklendi. Sayfa çevrimdışı kullanıma hazır.");
       });
-      window.applicationCache.addEventListener("noupdate", () => setStatus("Önbellek zaten güncel."));
-      window.applicationCache.addEventListener("error", () => setStatus("Önbellek hatası oluştu."));
+      window.applicationCache.addEventListener("updateready", () => {
+        try {
+          window.applicationCache.swapCache();
+        } catch (_) {}
+        setCacheStatus("Yeni offline cache hazır.");
+      });
+      window.applicationCache.addEventListener("noupdate", () => {
+        setCacheStatus("Offline cache güncel.");
+      });
+      window.applicationCache.addEventListener("error", () => {
+        setCacheStatus("Offline cache kontrolü/indirmesi sırasında hata oluştu.");
+      });
+    } else {
+      setCacheStatus("Tarayıcı ApplicationCache desteklemiyor.");
     }
   </script>
 
-  <script src="./misc.js"></script>
-  <script src="./userland.js"></script>
-  <script src="./thread.js"></script>
-  <script src="./worker.js"></script>
-  <script src="./kernel.js"></script>
-  <script src="./lapse.js"></script>
-  <script src="./afterglow.js"></script>
-  <script src="./impl.js"></script>
   <script src="./main.js"></script>
-
-  <script>
-    window.addEventListener("load", () => {
-      setStatus("Sayfa ve betikler yüklendi.");
-      // main.js içindeki ana başlatma fonksiyonu buraya bağlanmalı
-    });
-  </script>
 </body>
 </html>

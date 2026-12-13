@@ -1,17 +1,18 @@
 CACHE MANIFEST
-# v1.0.1
+# v1.0.4
 
 CACHE:
 ./index.html
+./main.js
 ./misc.js
 ./userland.js
 ./thread.js
 ./worker.js
 ./kernel.js
 ./lapse.js
-./afterglow.js
 ./impl.js
-./main.js
+./afterglow.js
+./payload.bin
 
 NETWORK:
 *

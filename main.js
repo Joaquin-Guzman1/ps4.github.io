@@ -70,25 +70,19 @@ async function load_file(src) {
 }
 
 async function main() {
-  await load_script('src/misc.js');
+  await load_script('./misc.js');
 
   version.init();
 
-  switch (version.console) {
-    case 4:
-      await load_script('src/ps4/impl.js');
-      break;
-    case 5:
-      await load_script('src/ps5/impl.js');
-      break;
-    default:
-      throw new Error(`Unsupported console ${version.console}`);
+  if (version.console !== 4) {
+    throw new Error(`Bu host yalnızca PS4 için ayarlandı (algılanan: ${version.console})`);
   }
 
-  await load_script('src/userland.js');
+  await load_script('./impl.js');
+  await load_script('./userland.js');
   await userland_main();
 
-  await load_script('src/kernel.js');
+  await load_script('./kernel.js');
   await kernel_main();
 }
 

@@ -70,9 +70,11 @@ async function load_file(src) {
 }
 
 async function main() {
-  await load_script('./misc.js');
+  logger.info('Otomatik PS4 zinciri başlatılıyor...');
 
+  await load_script('./misc.js');
   version.init();
+  logger.info(`Algılanan konsol: ${version.console}`);
 
   if (version.console !== 4) {
     throw new Error(`Bu host yalnızca PS4 için ayarlandı (algılanan: ${version.console})`);
@@ -84,7 +86,12 @@ async function main() {
 
   await load_script('./kernel.js');
   await kernel_main();
+
+  logger.info('Userland ve kernel adımları tamamlandı.');
 }
 
-logger.init();
-main();
+window.addEventListener('DOMContentLoaded', () => {
+  logger.init();
+  main();
+});
+  
